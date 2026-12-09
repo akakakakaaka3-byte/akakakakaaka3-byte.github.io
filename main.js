@@ -42480,12 +42480,12 @@ void main() {
       scene.add(people);
       world.current.people = people;
       const target = new Vector3(0, 0.85, 0.2);
-      const cam = { theta: 0.62, phi: 0.98, radius: 16.5 };
+      const cam = { theta: 0.62, phi: 0.84, radius: 16.5 };
       const fitRadius = () => {
         const vHalf = 42 * Math.PI / 360;
         const aspect2 = Math.max(0.4, camera.aspect || 1);
         const hHalf = Math.atan(Math.tan(vHalf) * aspect2);
-        const sphere = 7.7;
+        const sphere = 6.9;
         return Math.min(34, Math.max(9, sphere / Math.sin(Math.min(vHalf, hHalf)) * 1.02));
       };
       const home = { theta: cam.theta, phi: cam.phi, radius: cam.radius };
@@ -42715,7 +42715,7 @@ void main() {
         const color = state.depts.find((d) => d.id === m.deptId)?.color || "#8a8078";
         const group = new Group2();
         group.position.set(pos[0], 0, pos[1]);
-        group.scale.setScalar(1.18);
+        group.scale.setScalar(1.3);
         const body = new Mesh(new CapsuleGeometry(0.17, 0.34, 6, 12), lambert(color));
         body.position.y = 0.52;
         body.castShadow = true;
@@ -42743,7 +42743,7 @@ void main() {
           el.textContent = m.name;
           el.addEventListener("click", () => live.current.onMember(m.id));
           labelHost.appendChild(el);
-          const lift = state.members.findIndex((x) => x.id === m.id) % 2 === 0 ? 1.3 : 1.55;
+          const lift = [1.22, 1.5, 1.78][state.members.findIndex((x) => x.id === m.id) % 3];
           w.labels.push({ key: "m-" + m.id, kind: "member", id: m.id, el, anchor: new Vector3(pos[0], lift, pos[1]) });
         }
       });
