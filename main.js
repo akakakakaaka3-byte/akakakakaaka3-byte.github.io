@@ -42485,7 +42485,7 @@ void main() {
         const vHalf = 42 * Math.PI / 360;
         const aspect2 = Math.max(0.4, camera.aspect || 1);
         const hHalf = Math.atan(Math.tan(vHalf) * aspect2);
-        const sphere = 8.9;
+        const sphere = 7.7;
         return Math.min(34, Math.max(9, sphere / Math.sin(Math.min(vHalf, hHalf)) * 1.02));
       };
       const home = { theta: cam.theta, phi: cam.phi, radius: cam.radius };
@@ -42637,9 +42637,14 @@ void main() {
         renderer.render(scene, camera);
         if (labelHost) {
           const rect = host.getBoundingClientRect();
+          const hideZones = rect.width < 560;
           world.current.labels.forEach((item) => {
             const p = project(item.anchor);
             const el = item.el;
+            if (hideZones && item.kind !== "member") {
+              el.style.opacity = "0";
+              return;
+            }
             if (!p.visible) {
               el.style.opacity = "0";
               return;
@@ -42710,6 +42715,7 @@ void main() {
         const color = state.depts.find((d) => d.id === m.deptId)?.color || "#8a8078";
         const group = new Group2();
         group.position.set(pos[0], 0, pos[1]);
+        group.scale.setScalar(1.18);
         const body = new Mesh(new CapsuleGeometry(0.17, 0.34, 6, 12), lambert(color));
         body.position.y = 0.52;
         body.castShadow = true;
@@ -42737,7 +42743,8 @@ void main() {
           el.textContent = m.name;
           el.addEventListener("click", () => live.current.onMember(m.id));
           labelHost.appendChild(el);
-          w.labels.push({ key: "m-" + m.id, kind: "member", id: m.id, el, anchor: new Vector3(pos[0], 1.35, pos[1]) });
+          const lift = state.members.findIndex((x) => x.id === m.id) % 2 === 0 ? 1.3 : 1.55;
+          w.labels.push({ key: "m-" + m.id, kind: "member", id: m.id, el, anchor: new Vector3(pos[0], lift, pos[1]) });
         }
       });
       w.desks.forEach((d) => {
