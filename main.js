@@ -42649,21 +42649,29 @@ void main() {
           const narrow = rect.width < 560;
           const selectedId = live.current.selectedMemberId;
           const people2 = [];
-          world.current.labels.forEach((item) => {
-            const p = project(item.anchor);
+          const placed = [];
+          const items = world.current.labels.map((item) => ({ item, p: project(item.anchor) })).sort((a, b) => a.p.y - b.p.y);
+          items.forEach(({ item, p }) => {
             const el = item.el;
+            if (item.kind === "member") people2.push({ id: item.id, x: p.x, y: p.y, visible: p.visible });
             if (narrow && (item.kind !== "member" || item.id !== selectedId)) {
               el.style.opacity = "0";
-              if (item.kind === "member") people2.push({ id: item.id, x: p.x, y: p.y, visible: p.visible });
               return;
             }
-            if (item.kind === "member") people2.push({ id: item.id, x: p.x, y: p.y, visible: p.visible });
             if (!p.visible) {
               el.style.opacity = "0";
               return;
             }
+            let y = p.y;
+            let guard = 0;
+            const wide = item.kind !== "member" ? 130 : 92;
+            while (placed.some((q) => Math.abs(q.x - p.x) < wide && Math.abs(q.y - y) < 19) && guard < 7) {
+              y += 18;
+              guard += 1;
+            }
+            placed.push({ x: p.x, y });
             el.style.opacity = "1";
-            el.style.transform = `translate(-50%, -100%) translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+            el.style.transform = `translate(-50%, -100%) translate(${p.x.toFixed(1)}px, ${y.toFixed(1)}px)`;
           });
           window.__voPeople = people2;
         }

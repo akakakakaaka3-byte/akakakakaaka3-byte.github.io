@@ -694,6 +694,11 @@ body {
   padding: 3px 8px;
   pointer-events: none;
 }
+@media (min-width: 900px) {
+  .vo-room3d {
+    height: 520px;
+  }
+}
 @media (max-width: 760px) {
   .vo-room3d {
     height: 360px;
