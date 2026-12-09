@@ -42296,7 +42296,7 @@ void main() {
       }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = PCFSoftShadowMap;
+      renderer.shadowMap.type = PCFShadowMap;
       renderer.domElement.className = "vo-3d-canvas";
       host.insertBefore(renderer.domElement, host.firstChild);
       const scene = new Scene();
