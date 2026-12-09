@@ -42651,6 +42651,7 @@ void main() {
         renderer.render(scene, camera);
         if (labelHost) {
           const rect = host.getBoundingClientRect();
+          const selectedId = live.current.selectedMemberId;
           const active = new Set([selectedId, hovered?.id].filter(Boolean));
           const people2 = [];
           world.current.labels.forEach((item) => {
