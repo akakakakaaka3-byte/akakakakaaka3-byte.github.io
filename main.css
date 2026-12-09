@@ -589,3 +589,118 @@ body {
     max-width: none;
   }
 }
+.vo-room3d {
+  position: relative;
+  margin: 4px 0 10px;
+  height: 430px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #f7f2ea;
+  border: 1px solid #ece2d4;
+}
+.vo-room3d-failed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  color: #6b6466;
+  font-size: 14px;
+}
+.vo-3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.vo-3d-canvas:active {
+  cursor: grabbing;
+}
+.vo-3d-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.vo-3d-name {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #e6dbcb;
+  color: #3a3335;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 160ms ease;
+}
+.vo-3d-zone-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid #e2d6c4;
+  color: #585254;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 160ms ease;
+}
+.vo-3d-tools {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  z-index: 2;
+}
+.vo-3d-btn {
+  appearance: none;
+  border: 1px solid #e2d6c4;
+  background: rgba(255, 255, 255, 0.94);
+  color: #3a3335;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.vo-3d-btn:hover {
+  border-color: #c9a961;
+}
+.vo-3d-btn-on {
+  background: #251f21;
+  color: #fff;
+  border-color: #251f21;
+}
+.vo-3d-hint {
+  position: absolute;
+  bottom: 8px;
+  right: 10px;
+  font-size: 10.5px;
+  color: #8b8380;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 8px;
+  padding: 3px 8px;
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .vo-room3d {
+    height: 360px;
+    border-radius: 14px;
+  }
+  .vo-3d-name,
+  .vo-3d-zone-label {
+    font-size: 10.5px;
+  }
+}
