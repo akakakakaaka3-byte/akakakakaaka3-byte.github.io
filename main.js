@@ -42393,9 +42393,6 @@ void main() {
         group.add(box(0.16, 0.12, 0.1, "#cfc4b2", 0, 0.83, -0.24));
         group.add(box(0.42, 0.06, 0.42, "#dcd2c4", 0, 0.45, 0.62));
         group.add(box(0.42, 0.44, 0.05, "#dcd2c4", 0, 0.66, 0.82));
-        const tag = textPlane(dept.name, 1.9, 0.34, { bg: "#ffffff", color: "#4b4547", size: 78 });
-        tag.position.set(0, 1.28, -0.32);
-        group.add(tag);
         group.userData.kind = "dept";
         group.userData.id = dept.id;
         scene.add(group);
@@ -42416,9 +42413,6 @@ void main() {
         meeting.add(box(0.4, 0.06, 0.4, "#dcd2c4", cx2, 0.44, cz));
         meeting.add(box(0.4, 0.42, 0.05, "#dcd2c4", cx2, 0.65, cz + (cz > 0 ? 0.18 : -0.18)));
       });
-      const mtag = textPlane("\u063A\u0631\u0641\u0629 \u0627\u0644\u0627\u062C\u062A\u0645\u0627\u0639\u0627\u062A", 1.9, 0.34, { bg: "#ffffff", color: "#4b4547", size: 78 });
-      mtag.position.set(0, 1.35, -1.2);
-      meeting.add(mtag);
       meeting.userData.kind = "zone";
       meeting.userData.id = "meeting";
       scene.add(meeting);
@@ -42451,9 +42445,6 @@ void main() {
         stool.castShadow = true;
         brk.add(stool);
       });
-      const btag = textPlane("\u0631\u0643\u0646 \u0627\u0644\u0627\u0633\u062A\u0631\u0627\u062D\u0629", 1.7, 0.34, { bg: "#ffffff", color: "#4b4547", size: 78 });
-      btag.position.set(0, 1.5, -1.4);
-      brk.add(btag);
       brk.userData.kind = "zone";
       brk.userData.id = "break";
       scene.add(brk);
@@ -42468,9 +42459,6 @@ void main() {
       rec.add(rplate);
       rec.add(box(2, 1.02, 0.55, "#f6efe2", 0, 0.51, 0));
       rec.add(box(2.06, 0.08, 0.6, "#c9a961", 0, 1.05, 0));
-      const rtag = textPlane("\u0627\u0633\u062A\u0642\u0628\u0627\u0644", 1.4, 0.34, { bg: "#ffffff", color: "#4b4547", size: 78 });
-      rtag.position.set(0, 1.45, -0.5);
-      rec.add(rtag);
       rec.userData.kind = "zone";
       rec.userData.id = "reception";
       scene.add(rec);
@@ -42531,8 +42519,24 @@ void main() {
         lastY = e6.clientY;
         canvas.setPointerCapture?.(e6.pointerId);
       };
+      let lastHover = 0;
       const onMove = (e6) => {
-        if (!dragging) return;
+        if (!dragging) {
+          if (e6.pointerType === "mouse") {
+            const now = Date.now();
+            if (now - lastHover > 70) {
+              lastHover = now;
+              const hit = hitTest(e6.clientX, e6.clientY);
+              const next = hit ? hit.id : null;
+              if (next !== (hovered ? hovered.id : null)) {
+                hovered = hit;
+                canvas.style.cursor = hit ? "pointer" : "grab";
+                dirty = true;
+              }
+            }
+          }
+          return;
+        }
         const dx2 = e6.clientX - lastX;
         const dy = e6.clientY - lastY;
         lastX = e6.clientX;
@@ -42584,7 +42588,8 @@ void main() {
       });
       const raycaster = new Raycaster();
       const pointer = new Vector2();
-      const pick = (clientX, clientY) => {
+      let hovered = null;
+      const hitTest = (clientX, clientY) => {
         const rect = canvas.getBoundingClientRect();
         pointer.x = (clientX - rect.left) / rect.width * 2 - 1;
         pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
@@ -42593,24 +42598,24 @@ void main() {
         for (const hit of memberHits) {
           let node = hit.object;
           while (node && !node.userData?.kind) node = node.parent;
-          if (node && node.userData.kind === "member" && node.userData.id) {
-            live.current.onMember(node.userData.id);
-            return;
-          }
+          if (node && node.userData.kind === "member" && node.userData.id) return { kind: "member", id: node.userData.id };
         }
         const hits = raycaster.intersectObjects(world.current.pickables, true);
         for (const hit of hits) {
           let node = hit.object;
           while (node && !node.userData?.kind) node = node.parent;
-          if (!node) continue;
-          const kind = node.userData.kind;
-          const id2 = node.userData.id;
-          if (kind === "member" && id2) live.current.onMember(id2);
-          else if (kind === "dept" && id2) live.current.onDept(id2);
-          else if (kind === "zone" && id2) live.current.onZone(id2);
-          else if (kind === "tasks") live.current.onTasks();
-          return;
+          if (node && node.userData.id) return { kind: node.userData.kind, id: node.userData.id };
+          if (node && node.userData.kind === "tasks") return { kind: "tasks", id: "tasks" };
         }
+        return null;
+      };
+      const pick = (clientX, clientY) => {
+        const hit = hitTest(clientX, clientY);
+        if (!hit) return;
+        if (hit.kind === "member") live.current.onMember(hit.id);
+        else if (hit.kind === "dept") live.current.onDept(hit.id);
+        else if (hit.kind === "zone") live.current.onZone(hit.id);
+        else if (hit.kind === "tasks") live.current.onTasks();
       };
       world.current.resetView = () => {
         cam.theta = home.theta;
@@ -42646,32 +42651,18 @@ void main() {
         renderer.render(scene, camera);
         if (labelHost) {
           const rect = host.getBoundingClientRect();
-          const narrow = rect.width < 560;
-          const selectedId = live.current.selectedMemberId;
+          const active = new Set([selectedId, hovered?.id].filter(Boolean));
           const people2 = [];
-          const placed = [];
-          const items = world.current.labels.map((item) => ({ item, p: project(item.anchor) })).sort((a, b) => a.p.y - b.p.y);
-          items.forEach(({ item, p }) => {
+          world.current.labels.forEach((item) => {
+            const p = project(item.anchor);
             const el = item.el;
             if (item.kind === "member") people2.push({ id: item.id, x: p.x, y: p.y, visible: p.visible });
-            if (narrow && (item.kind !== "member" || item.id !== selectedId)) {
+            if (!active.has(item.id) || !p.visible) {
               el.style.opacity = "0";
               return;
             }
-            if (!p.visible) {
-              el.style.opacity = "0";
-              return;
-            }
-            let y = p.y;
-            let guard = 0;
-            const wide = item.kind !== "member" ? 130 : 92;
-            while (placed.some((q) => Math.abs(q.x - p.x) < wide && Math.abs(q.y - y) < 19) && guard < 7) {
-              y += 18;
-              guard += 1;
-            }
-            placed.push({ x: p.x, y });
             el.style.opacity = "1";
-            el.style.transform = `translate(-50%, -100%) translate(${p.x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+            el.style.transform = `translate(-50%, -100%) translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
           });
           window.__voPeople = people2;
         }
@@ -42787,28 +42778,6 @@ void main() {
         z3.mat.emissive = new Color(selectedZone === z3.id ? "#73a89a" : "#000000");
         z3.mat.emissiveIntensity = selectedZone === z3.id ? 0.25 : 0;
       });
-      if (labelHost && !labelHost.dataset.zones) {
-        labelHost.dataset.zones = "1";
-        const add = (kind, id2, text, anchor) => {
-          const el = document.createElement("div");
-          el.className = "vo-3d-zone-label";
-          el.dataset.kind = kind;
-          el.textContent = text;
-          el.addEventListener("click", () => {
-            if (kind === "dept") live.current.onDept(id2);
-            else live.current.onZone(id2);
-          });
-          labelHost.appendChild(el);
-          world.current.labels.push({ key: kind + "-" + id2, kind, id: id2, el, anchor });
-        };
-        state.depts.forEach((dept, index) => {
-          const slot = DESK_SLOTS[index % DESK_SLOTS.length];
-          add("dept", dept.id, dept.name, new Vector3(slot[0], 1.75, slot[1] - 1.15));
-        });
-        add("zone", "meeting", "\u063A\u0631\u0641\u0629 \u0627\u0644\u0627\u062C\u062A\u0645\u0627\u0639\u0627\u062A", new Vector3(MEETING_AT[0], 2, MEETING_AT[1] - 1.2));
-        add("zone", "break", "\u0631\u0643\u0646 \u0627\u0644\u0627\u0633\u062A\u0631\u0627\u062D\u0629 \u2014 \u0628\u064A\u0646\u062C \u0628\u0648\u0646\u062C \u0648\u0642\u0647\u0648\u0629", new Vector3(BREAK_AT[0], 2.2, BREAK_AT[1] - 1.4));
-        add("zone", "reception", "\u0627\u0633\u062A\u0642\u0628\u0627\u0644", new Vector3(RECEPTION_AT[0], 2.1, RECEPTION_AT[1] - 0.5));
-      }
       const bars = w.bars;
       if (bars) {
         while (bars.children.length) bars.remove(bars.children[0]);
