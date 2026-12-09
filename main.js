@@ -42589,6 +42589,15 @@ void main() {
         pointer.x = (clientX - rect.left) / rect.width * 2 - 1;
         pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
+        const memberHits = raycaster.intersectObjects(world.current.peoplePick || [], true);
+        for (const hit of memberHits) {
+          let node = hit.object;
+          while (node && !node.userData?.kind) node = node.parent;
+          if (node && node.userData.kind === "member" && node.userData.id) {
+            live.current.onMember(node.userData.id);
+            return;
+          }
+        }
         const hits = raycaster.intersectObjects(world.current.pickables, true);
         for (const hit of hits) {
           let node = hit.object;
@@ -42696,6 +42705,7 @@ void main() {
       const people = w.people;
       while (people.children.length) people.remove(people.children[0]);
       w.pickables = w.pickables.filter((o) => o.userData.kind !== "member");
+      w.peoplePick = [];
       w.labels = w.labels.filter((l) => l.kind === "dept" || l.kind === "zone");
       const labelHost = labelHostRef.current;
       if (labelHost) {
@@ -42736,10 +42746,18 @@ void main() {
         ring.position.y = 0.02;
         ring.visible = selectedMemberId === m.id;
         group.add(body, head, dot, ring);
+        const proxy = new Mesh(
+          new CylinderGeometry(0.52, 0.52, 1.5, 10),
+          new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+        );
+        proxy.position.y = 0.75;
+        group.add(proxy);
         group.userData.kind = "member";
         group.userData.id = m.id;
         people.add(group);
         w.pickables.push(group);
+        w.peoplePick = w.peoplePick || [];
+        w.peoplePick.push(group);
         if (labelHost) {
           const el = document.createElement("div");
           el.className = "vo-3d-name";
