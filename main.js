@@ -42302,7 +42302,7 @@ void main() {
       const scene = new Scene();
       scene.background = new Color("#f7f2ea");
       scene.fog = new Fog("#f7f2ea", 34, 62);
-      const camera = new PerspectiveCamera(42, 1, 0.1, 220);
+      const camera = new PerspectiveCamera(46, 1, 0.1, 220);
       const hemi = new HemisphereLight(new Color("#ffffff"), new Color("#d8cdbd"), 1);
       scene.add(hemi);
       const sun = new DirectionalLight(new Color("#fff4e2"), 1.35);
@@ -42480,12 +42480,12 @@ void main() {
       scene.add(people);
       world.current.people = people;
       const target = new Vector3(0, 0.85, 0.2);
-      const cam = { theta: 0.62, phi: 0.84, radius: 16.5 };
+      const cam = { theta: 0.95, phi: 0.84, radius: 16.5 };
       const fitRadius = () => {
-        const vHalf = 42 * Math.PI / 360;
+        const vHalf = 46 * Math.PI / 360;
         const aspect2 = Math.max(0.4, camera.aspect || 1);
         const hHalf = Math.atan(Math.tan(vHalf) * aspect2);
-        const sphere = 6.9;
+        const sphere = 6.5;
         return Math.min(34, Math.max(9, sphere / Math.sin(Math.min(vHalf, hHalf)) * 1.02));
       };
       const home = { theta: cam.theta, phi: cam.phi, radius: cam.radius };
