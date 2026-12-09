@@ -42331,6 +42331,28 @@ void main() {
       scene.add(rug);
       scene.add(box(13, 3, 0.14, "#f3ece1", 0, 1.5, -4.5));
       scene.add(box(0.14, 3, 9, "#efe6d8", -6.5, 1.5, 0));
+      const glass = new MeshLambertMaterial({ color: new Color("#cfe0e6"), emissive: new Color("#a9c4cd"), emissiveIntensity: 0.35 });
+      [-1.9, 1.5].forEach((wx2) => {
+        const frame2 = new Group2();
+        frame2.position.set(wx2 + 4.4, 1.95, -4.41);
+        frame2.add(box(1.9, 1.25, 0.05, "#ffffff", 0, 0, 0));
+        const pane = new Mesh(new BoxGeometry(1.7, 1.05, 0.06), glass);
+        pane.position.z = 0.01;
+        frame2.add(pane);
+        frame2.add(box(0.06, 1.05, 0.08, "#ffffff", 0, 0, 0.02));
+        scene.add(frame2);
+      });
+      [[-5.7, -3.7], [5.7, 3.9], [-0.2, 3.9]].forEach(([px2, pz]) => {
+        const pot = new Mesh(new CylinderGeometry(0.22, 0.17, 0.4, 14), lambert("#d8c9b2"));
+        pot.position.set(px2, 0.2, pz);
+        pot.castShadow = true;
+        scene.add(pot);
+        const leaves = new Mesh(new SphereGeometry(0.36, 12, 10), lambert("#5f8f6f"));
+        leaves.position.set(px2, 0.68, pz);
+        leaves.scale.set(1, 0.9, 1);
+        leaves.castShadow = true;
+        scene.add(leaves);
+      });
       const board = new Group2();
       board.position.set(-3.6, 1.85, -4.38);
       const panel = box(2.8, 1.3, 0.06, "#ffffff", 0, 0, 0);
@@ -42459,7 +42481,14 @@ void main() {
       world.current.people = people;
       const target = new Vector3(0, 0.85, 0.2);
       const cam = { theta: 0.62, phi: 0.98, radius: 16.5 };
-      const home = { ...cam };
+      const fitRadius = () => {
+        const vHalf = 42 * Math.PI / 360;
+        const aspect2 = Math.max(0.4, camera.aspect || 1);
+        const hHalf = Math.atan(Math.tan(vHalf) * aspect2);
+        const sphere = 8.9;
+        return Math.min(34, Math.max(9, sphere / Math.sin(Math.min(vHalf, hHalf)) * 1.02));
+      };
+      const home = { theta: cam.theta, phi: cam.phi, radius: cam.radius };
       let dirty = true;
       let spin = false;
       const applyCamera = () => {
@@ -42479,6 +42508,9 @@ void main() {
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        cam.radius = fitRadius();
+        home.radius = cam.radius;
+        applyCamera();
         dirty = true;
       };
       resize();
@@ -42574,12 +42606,12 @@ void main() {
       world.current.resetView = () => {
         cam.theta = home.theta;
         cam.phi = home.phi;
-        cam.radius = home.radius;
+        cam.radius = fitRadius();
         applyCamera();
       };
       world.current.topView = () => {
         cam.phi = 0.16;
-        cam.radius = 19.5;
+        cam.radius = fitRadius() * 1.06;
         applyCamera();
       };
       applyCamera();
