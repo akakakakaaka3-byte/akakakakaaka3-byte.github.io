@@ -42637,14 +42637,18 @@ void main() {
         renderer.render(scene, camera);
         if (labelHost) {
           const rect = host.getBoundingClientRect();
-          const hideZones = rect.width < 560;
+          const narrow = rect.width < 560;
+          const selectedId = live.current.selectedMemberId;
+          const people2 = [];
           world.current.labels.forEach((item) => {
             const p = project(item.anchor);
             const el = item.el;
-            if (hideZones && item.kind !== "member") {
+            if (narrow && (item.kind !== "member" || item.id !== selectedId)) {
               el.style.opacity = "0";
+              if (item.kind === "member") people2.push({ id: item.id, x: p.x, y: p.y, visible: p.visible });
               return;
             }
+            if (item.kind === "member") people2.push({ id: item.id, x: p.x, y: p.y, visible: p.visible });
             if (!p.visible) {
               el.style.opacity = "0";
               return;
@@ -42652,7 +42656,7 @@ void main() {
             el.style.opacity = "1";
             el.style.transform = `translate(-50%, -100%) translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
           });
-          if (rect.width < 10) renderer.setSize(rect.width || 1, rect.height || 1, false);
+          window.__voPeople = people2;
         }
       };
       frame();
@@ -42813,7 +42817,7 @@ void main() {
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "vo-3d-btn", onClick: () => world.current.topView?.(), children: "\u0645\u0646 \u0641\u0648\u0642" }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "vo-3d-btn", onClick: () => world.current.resetView?.(), children: "\u0631\u062C\u0651\u0639 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "vo-3d-hint", children: "\u0627\u0633\u062D\u0628 \u0644\u0644\u062F\u0648\u0631\u0627\u0646 \xB7 \u0642\u0631\u0651\u0628 \u0628\u0625\u0635\u0628\u0639\u064A\u0646" })
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "vo-3d-hint", children: "\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0623\u064A \u0634\u062E\u0635 \u0644\u0628\u0637\u0627\u0642\u062A\u0647 \xB7 \u0627\u0633\u062D\u0628 \u0644\u0644\u062F\u0648\u0631\u0627\u0646 \xB7 \u0642\u0631\u0651\u0628 \u0628\u0625\u0635\u0628\u0639\u064A\u0646" })
     ] });
   }
 
